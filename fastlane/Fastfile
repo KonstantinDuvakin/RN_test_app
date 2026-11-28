@@ -1,0 +1,28 @@
+platform :android do
+  desc "Build a release APK for testing"
+  lane :apk do
+    gradle(
+      project_dir: "android",
+      gradle_path: Gem.win_platform? ? "gradlew.bat" : "gradlew",
+      task: ":app:assembleRelease"
+    )
+  end
+  desc "Distribute the existing release APK to a tester"
+  lane :distribute do
+    firebase_app_distribution(
+      app: "1:51904400935:android:e74b5850ee1a4aaf350802",
+      android_artifact_type: "APK",
+      android_artifact_path: File.expand_path(
+        "../android/app/build/outputs/apk/release/app-release.apk",
+        __dir__
+      ),
+      testers: ENV.fetch("FIREBASE_TESTER_EMAIL"),
+      release_notes: "Первая отправка через Fastlane"
+    )
+  end
+  desc "Build the release APK and distribute it to testers"
+    lane :beta do
+      apk
+      distribute
+  end
+end
