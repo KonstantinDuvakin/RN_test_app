@@ -10,7 +10,7 @@ platform :android do
   desc "Distribute the existing release APK to a tester"
   lane :distribute do
     firebase_app_distribution(
-      app: "1:51904400935:android:e74b5850ee1a4aaf350802",
+      app: ENV.fetch("FIREBASE_APP_ID"),
       android_artifact_type: "APK",
       android_artifact_path: File.expand_path(
         "../android/app/build/outputs/apk/release/app-release.apk",

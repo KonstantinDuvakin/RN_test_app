@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
@@ -45,3 +46,16 @@ jobs:
           name: rnfresh-release
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: rnfresh-9ee8b
+          workload_identity_provider: projects/51904400935/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: github-app-distribution@rnfresh-9ee8b.iam.gserviceaccount.com
+
+      - name: Distribute APK to Firebase
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_TESTER_EMAIL: ${{ secrets.FIREBASE_TESTER_EMAIL }}
+        run: bundle exec fastlane android distribute
