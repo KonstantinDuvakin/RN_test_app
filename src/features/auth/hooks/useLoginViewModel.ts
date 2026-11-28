@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { authApi } from '../api/authApi';
 import { authStorage } from '../../../shared/storage/authStorage';
 
-export function useLoginViewModel(onSuccess: () => void) {
+export function useLoginViewModel() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -12,8 +12,7 @@ export function useLoginViewModel(onSuccess: () => void) {
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => authApi.login(email, password),
     onSuccess: data => {
-      authStorage.setToken(data.token);
-      onSuccess();
+      authStorage.setTokens(data.token, data.token);
     },
   });
 

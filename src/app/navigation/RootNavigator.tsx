@@ -3,9 +3,37 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { LoginScreen } from '../../features/auth/screens/LoginScreen';
 import { TasksScreen } from '../../features/tasks/screens/TasksScreen';
 import { authMMKV } from '../../shared/storage/authStorage';
-import { TaskDetailScreen } from '../../features/tasks/screens/TaskDetailScreen.tsx';
-import { FeedScreen } from '../../features/feed/screens/FeedScreen.tsx';
 import { useMMKVString } from 'react-native-mmkv';
+import { lazy, Suspense } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+
+function withLazy(
+  factory: () => Promise<{ default: React.ComponentType<any> }>,
+) {
+  const C = lazy(factory);
+  return (props: any) => (
+    <Suspense
+      fallback={
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <ActivityIndicator />
+        </View>
+      }
+    >
+      <C {...props} />
+    </Suspense>
+  );
+}
+
+const FeedScreen = withLazy(() =>
+  import('../../features/feed/screens/FeedScreen').then(m => ({
+    default: m.FeedScreen,
+  })),
+);
+const TaskDetailScreen = withLazy(() =>
+  import('../../features/tasks/screens/TaskDetailScreen').then(m => ({
+    default: m.TaskDetailScreen,
+  })),
+);
 
 const Stack = createNativeStackNavigator();
 

@@ -2,36 +2,44 @@ import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { Task } from '../api/tasksApi';
 import { useThemedStyles } from '../../../shared/theme/useThemedStyles.ts';
 import { Theme } from '../../../shared/theme/themes.ts';
+import { memo } from 'react';
 
-export function TaskRow({
-  task,
-  onToggle,
-  onPress,
-  onLongPress
-}: {
-  task: Task;
-  onToggle: () => void;
-  onPress: () => void;
-  onLongPress: () => void;
-}) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <View style={styles.row}>
-      <TouchableOpacity onPress={onToggle}>
-        <View style={[styles.checkbox, task.done && styles.checked]}>
-          {task.done && <Text style={styles.tick}>✓</Text>}
-        </View>
-      </TouchableOpacity>
+export const TaskRow = memo(
+  ({
+    task,
+    onToggle,
+    onPress,
+    onLongPress,
+  }: {
+    task: Task;
+    onToggle: (id: string) => void;
+    onPress: (id: string) => void;
+    onLongPress: (id: string, title: string) => Promise<void>;
+  }) => {
+    const styles = useThemedStyles(makeStyles);
 
-      <TouchableOpacity style={styles.titleArea} onPress={onPress} onLongPress={onLongPress}>
-        <Text style={[styles.title, task.done && styles.titleDone]}>
-          {task.title}
-        </Text>
-        <Text style={styles.chevron}>›</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
+    return (
+      <View style={styles.row}>
+        <TouchableOpacity onPress={() => onToggle(task.id)}>
+          <View style={[styles.checkbox, task.done && styles.checked]}>
+            {task.done && <Text style={styles.tick}>✓</Text>}
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.titleArea}
+          onPress={() => onPress(task.id)}
+          onLongPress={() => onLongPress(task.id, task.title)}
+        >
+          <Text style={[styles.title, task.done && styles.titleDone]}>
+            {task.title}
+          </Text>
+          <Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  },
+);
 
 const makeStyles = (t: Theme) =>
   StyleSheet.create({

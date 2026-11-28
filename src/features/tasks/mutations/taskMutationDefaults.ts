@@ -1,9 +1,9 @@
 import { queryClient } from '../../../shared/query/queryClient.ts';
-import { Task, tasksApi } from '../api/tasksApi.ts';
+import { Task, taskRepository } from '../api/tasksApi.ts';
 
 export function registerTaskMutations() {
   queryClient.setMutationDefaults(['tasks', 'toggle'], {
-    mutationFn: (id: string) => tasksApi.toggleTask(id),
+    mutationFn: (id: string) => taskRepository.toggleTask(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ['tasks'] });
       const previous = queryClient.getQueryData<Task[]>(['tasks']);
@@ -19,7 +19,7 @@ export function registerTaskMutations() {
 
   // ── delete (НОВЫЙ) ──
   queryClient.setMutationDefaults(['tasks', 'delete'], {
-    mutationFn: (id: string) => tasksApi.deleteTask(id),
+    mutationFn: (id: string) => taskRepository.deleteTask(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ['tasks'] });
       const previous = queryClient.getQueryData<Task[]>(['tasks']);

@@ -12,6 +12,9 @@ import { useDebounce } from '../../../shared/hooks/useDebounce.ts';
 import { feedScrollMemory } from '../helpers/feedScrollMemory.ts';
 import { useThemedStyles } from '../../../shared/theme/useThemedStyles.ts';
 import { Theme } from '../../../shared/theme/themes.ts';
+import { heavyValue } from '../../../shared/heavy/heavyStats.ts';
+
+console.log('[FeedScreen] module loaded, heavyValue =', heavyValue);
 
 export function FeedScreen() {
   const styles = useThemedStyles(makeStyles)

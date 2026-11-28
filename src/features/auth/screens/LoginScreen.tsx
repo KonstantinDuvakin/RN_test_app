@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import { useLoginViewModel } from '../hooks/useLoginViewModel';
 
-export function LoginScreen({ navigation }: any) {
-  const vm = useLoginViewModel(() => navigation.replace('Tasks'));
+export function LoginScreen() {
+  const vm = useLoginViewModel();
 
   return (
     <View style={styles.container}>

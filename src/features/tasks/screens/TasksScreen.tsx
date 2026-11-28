@@ -6,6 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
+  ListRenderItemInfo,
+  Button,
 } from 'react-native';
 import { useTasksViewModel } from '../hooks/useTasksViewModel';
 import { TaskRow } from '../components/TaskRow';
@@ -15,26 +17,80 @@ import { useTheme } from '../../../shared/theme/ThemeContext.tsx';
 import { Theme } from '../../../shared/theme/themes.ts';
 import { useModal } from '../../../shared/modal/ModalProvider.tsx';
 import { ErrorState } from '../../../shared/ui/ErrorState.tsx';
+import { ReactNode, useCallback, useState } from 'react';
+import { Task } from '../api/tasksApi.ts';
+import { ExpensiveTree } from '../../../shared/heavy/ExpensiveTree.tsx';
+
+const Counter = ({ children }: { children: ReactNode }) => {
+  const [count, setCount] = useState(0);
+
+  return (
+    <View>
+      <Button title={`Count: ${count}`} onPress={() => setCount(c => c + 1)} />
+      {children}
+    </View>
+  );
+};
 
 export function TasksScreen({ navigation }: any) {
   const vm = useTasksViewModel();
   const styles = useThemedStyles(makeStyles);
   const { toggleTheme, themeName } = useTheme();
 
+  const { toggle, remove, doneCount, progress, total } = vm;
+
   const { confirm, toast } = useModal();
 
-  const handleDelete = async (id: string, title: string) => {
-    const ok = await confirm({
-      title: 'Удалить задачу?',
-      message: `«${title}» будет удалена безвозвратно`,
-      confirmText: 'Удалить',
-      danger: true,
-    });
-    if (ok) {
-      vm.remove(id);
-      toast('Задача удалена', 'success');
-    }
-  };
+  const logout = useCallback(() => {
+    authStorage.clear();
+    navigation.replace('Login');
+  }, [navigation]);
+
+  const goToFeed = () => navigation.navigate('Feed');
+
+  const onToggleTask = useCallback(
+    (id: string) => {
+      toggle(id);
+    },
+    [toggle],
+  );
+
+  const onPressTask = useCallback(
+    (id: string) => {
+      navigation.navigate('TaskDetail', { taskId: id });
+    },
+    [navigation],
+  );
+
+  const handleDelete = useCallback(
+    async (id: string, title: string) => {
+      const ok = await confirm({
+        title: 'Удалить задачу?',
+        message: `«${title}» будет удалена безвозвратно`,
+        confirmText: 'Удалить',
+        danger: true,
+      });
+      if (ok) {
+        remove(id);
+        toast('Задача удалена', 'success');
+      }
+    },
+    [confirm, toast, remove],
+  );
+
+  const renderItem = useCallback(
+    (info: ListRenderItemInfo<Task>) => {
+      return (
+        <TaskRow
+          task={info.item}
+          onToggle={onToggleTask}
+          onPress={onPressTask}
+          onLongPress={handleDelete}
+        />
+      );
+    },
+    [handleDelete, onPressTask, onToggleTask],
+  );
 
   if (vm.isLoading) {
     return (
@@ -51,9 +107,10 @@ export function TasksScreen({ navigation }: any) {
 
   return (
     <View style={styles.container}>
+      <Counter><ExpensiveTree /></Counter>
       <View style={styles.header}>
         <Text style={styles.progress}>
-          Выполнено: {vm.doneCount} из {vm.total} ({vm.progress}%)
+          Выполнено: {doneCount} из {total} ({progress}%)
         </Text>
         <View style={styles.headerButtons}>
           {/* переключатель темы */}
@@ -62,17 +119,10 @@ export function TasksScreen({ navigation }: any) {
               {themeName === 'light' ? '🌙' : '☀️'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('Feed')}>
-            <View>
-              <Text>Feed</Text>
-            </View>
+          <TouchableOpacity onPress={goToFeed}>
+            <Text>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              authStorage.clear();
-              navigation.replace('Login');
-            }}
-          >
+          <TouchableOpacity onPress={logout}>
             <Text style={styles.logout}>Выйти</Text>
           </TouchableOpacity>
         </View>
@@ -81,16 +131,7 @@ export function TasksScreen({ navigation }: any) {
       <FlatList
         data={vm.tasks}
         keyExtractor={t => t.id}
-        renderItem={({ item }) => (
-          <TaskRow
-            task={item}
-            onToggle={() => vm.toggle(item.id)}
-            onPress={() =>
-              navigation.navigate('TaskDetail', { taskId: item.id })
-            }
-            onLongPress={() => handleDelete(item.id, item.title)}
-          />
-        )}
+        renderItem={renderItem}
         refreshControl={
           <RefreshControl refreshing={vm.isRefetching} onRefresh={vm.refetch} />
         }

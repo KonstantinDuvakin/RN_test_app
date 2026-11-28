@@ -13,8 +13,15 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { persister, queryClient } from './src/shared/query/queryClient.ts';
 
 import './src/app/bootstrap.ts';
+import { useEffect } from 'react';
+import { APP_START } from './src/startTime.ts';
 
 function App() {
+  useEffect(() => {
+    console.log(`[TTI] first mount: ${Date.now() - APP_START}ms`);
+  }, []);
+
+
   return (
     <ThemeProvider>
       <ModalProvider>

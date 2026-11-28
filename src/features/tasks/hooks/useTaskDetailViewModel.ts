@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { tasksApi } from '../api/tasksApi';
+import { taskRepository } from '../api/tasksApi';
 
 export function useTaskDetailViewModel(taskId: string) {
   const {
@@ -8,7 +8,7 @@ export function useTaskDetailViewModel(taskId: string) {
     error,
   } = useQuery({
     queryKey: ['task', taskId], // ← ключ с параметром: отдельная ячейка кэша на каждую задачу
-    queryFn: () => tasksApi.getTask(taskId),
+    queryFn: () => taskRepository.getTask(taskId),
   });
 
   return {

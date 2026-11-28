@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Task, tasksApi } from '../api/tasksApi';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { Task, taskRepository } from '../api/tasksApi';
 import { toAppError } from '../../../shared/errors/appError.ts';
 
 export function useTasksViewModel() {
@@ -12,7 +12,7 @@ export function useTasksViewModel() {
     refetch,
   } = useQuery({
     queryKey: ['tasks'],
-    queryFn: tasksApi.getTasks,
+    queryFn: taskRepository.getTasks,
   });
 
   // переключение статуса
