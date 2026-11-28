@@ -1,0 +1,47 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - practice/android-fastlane
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download project code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Ruby and install gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build release APK
+        run: bundle exec fastlane android apk
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rnfresh-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
