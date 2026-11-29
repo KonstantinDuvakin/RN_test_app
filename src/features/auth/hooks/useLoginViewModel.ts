@@ -12,7 +12,7 @@ export function useLoginViewModel(onSuccess: () => void) {
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => authApi.login(email, password),
     onSuccess: data => {
-      authStorage.setToken(data.token);
+      authStorage.setTokens(data.token, data.token);
       onSuccess();
     },
   });

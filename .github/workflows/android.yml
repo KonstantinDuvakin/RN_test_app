@@ -38,6 +38,8 @@ jobs:
           bundler-cache: true
 
       - name: Build release APK
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bundle exec fastlane android apk
 
       - name: Save APK

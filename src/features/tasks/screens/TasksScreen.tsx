@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
+  Button,
 } from 'react-native';
 import { useTasksViewModel } from '../hooks/useTasksViewModel';
 import { TaskRow } from '../components/TaskRow';
@@ -15,6 +16,7 @@ import { useTheme } from '../../../shared/theme/ThemeContext.tsx';
 import { Theme } from '../../../shared/theme/themes.ts';
 import { useModal } from '../../../shared/modal/ModalProvider.tsx';
 import { ErrorState } from '../../../shared/ui/ErrorState.tsx';
+import * as Sentry from '@sentry/react-native';
 
 export function TasksScreen({ navigation }: any) {
   const vm = useTasksViewModel();
@@ -77,6 +79,14 @@ export function TasksScreen({ navigation }: any) {
           </TouchableOpacity>
         </View>
       </View>
+      <Button
+        title="Отправить тестовую ошибку"
+        onPress={() => {
+          Sentry.captureException(
+            new Error('RNFresh: проверка доставки с Android'),
+          );
+        }}
+      />
 
       <FlatList
         data={vm.tasks}
